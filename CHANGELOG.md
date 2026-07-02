@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.1.0] - 2026-07-02
+
+### Revisión de calidad
+- 40 problemas de calidad corregidos:
+  - 5 casos de "usted" → "tú" (tuteo)
+  - 8 casos de inglés mezclado (the ball python → la pitón, etc.)
+  - 1 texto corrupto (habilidadll → habilidad)
+  - 15 verbos de ataque traducidos (batter→aporrear, eviscerate→destripar, etc.)
+  - 5 textos de UI (Block 1→Bloque 1, Stone Soup→Sopa de Piedra)
+  - 5 mensajes importantes (runas de Zot, niveles de experiencia)
+  - 1 mensaje de objeto (glowing blue amulet)
+- Sincronización translations/ ↔ dat/ ↔ squashfs
+- verify.py: 0 errores
+
+### Documentación
+- Creado HANDOFF.md: guía para retomar el proyecto
+- Actualizado AI_CONTEXT.md con estado actual
+- Optimizado SEO del repo (9 topics, descripción, homepage)
+
 ## [1.0.0] - 2026-06-24
 
 ### Añadido
