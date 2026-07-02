@@ -5,7 +5,8 @@ Ejecutar después de compilar o actualizar traducciones.
 Detecta errores comunes ANTES de declarar que está listo.
 """
 
-import os, re
+import os
+import re
 
 ROOT = "/home/ricard/proyectos/dcss-es"
 SQ = "/home/ricard/proyectos/dcss-squashfs/squashfs-root/usr"

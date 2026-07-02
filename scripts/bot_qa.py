@@ -3,7 +3,11 @@
 Bot QA v6 - Rastrea estado en lugar de detectar pantalla.
 """
 
-import subprocess, re, time, os, random
+import subprocess
+import re
+import time
+import os
+import random
 
 TMUX = "dcss-bot"
 CAP_DIR = "capturas"
@@ -207,9 +211,9 @@ def main():
 
         if paso % 5 == 1:
             print(f"\n[{paso}] {STATE} en={len(_english)} stuck={stuck}")
-            for l in t.split("\n")[-3:]:
-                if l.strip():
-                    print(f"  {l.strip()[:100]}")
+            for line in t.split("\n")[-3:]:
+                if line.strip():
+                    print(f"  {line.strip()[:100]}")
 
         # State machine
         if STATE == "init":

@@ -142,7 +142,7 @@ def main():
             if len(missing) > 20:
                 print(f"    ... y {len(missing) - 20} más")
         else:
-            print(f"  ✅ ¡Completo!")
+            print("  ✅ ¡Completo!")
 
         # Generar archivo pendiente si se solicita
         if args.output and missing:

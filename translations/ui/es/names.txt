@@ -10,7 +10,7 @@ Merfolk|Tritón
 Gargoyle|Gárgola
 Mountain Dwarf|Enano de Montaña
 Draconian|Draconiano
-Troll|Troll
+Troll|Trol
 Deep Elf|Elfo Profundo
 Armataur|Armatauro
 Kobold|Kobold

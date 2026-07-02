@@ -9,7 +9,6 @@ Uso: python3 scripts/stats.py [--json]
 import argparse
 import json
 import re
-import os
 import sys
 from pathlib import Path
 

@@ -77,31 +77,31 @@ Slain by |Muerto por
 
 # Verbos de combate
 attack|ataque
-batter|batter
-beat|beat
-bludgeon|bludgeon
-carve|carve
+batter|aporrear
+beat|golpear
+bludgeon|aporrear
+carve|tallar
 claw|garra
 clumsily bash|torpemente bajo
 dice|#
-eviscerate|eviscerate
-flagellate|flagellate
-flog|flog
+eviscerate|destripar
+flagellate|flagelar
+flog|azotar
 fracture|fractura
-hit|hit
-impale|impale
-mangle|mangle
-pummel|pummel
+hit|golpear
+impale|empalar
+mangle|destrozar
+pummel|golpear
 punch|golpe
 puncture|punción
 scratch|arañazo
 shatter|♪
-shave|shave
-slash|slash
+shave|rasurar
+slash|tajar
 slice|rebanada
-spit|spit
+spit|escupir
 splatter|slatter
-squash|squash
+squash|aplastar
 tentacle-slap|pértiga de la bofetada
 thrash|silencio
 Anything else - Cancel.|Cualquier otra cosa - Cancelar.
@@ -1699,3 +1699,6 @@ Your bribe of %s has been exhausted.|Tu soborno de %s se ha agotado.
 Your power is siphoned away as the spells of %s are empowered!|Su poder está apagado ya que los hechizos de %s están habilitados!
 Your scales start taking on %s colour.|Sus escalas comienzan a tomar el color %s.
 Zot senses the otherworldly energies of your %s gem, and will|Zot siente las energías del otro mundo de su gema %s, y voluntad
+
+# Mensajes importantes sin traducir
+Found a glowing blue amulet.|Encontraste un amuleto azul brillante.

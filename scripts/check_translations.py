@@ -150,7 +150,7 @@ def main():
                         fixed = "\n".join(line.rstrip() for line in content.split("\n"))
                         with open(f, "w", encoding="utf-8") as fh:
                             fh.write(fixed)
-                        print(f"  📝 Corregidos espacios al final de línea")
+                        print("  📝 Corregidos espacios al final de línea")
 
 
 if __name__ == "__main__":

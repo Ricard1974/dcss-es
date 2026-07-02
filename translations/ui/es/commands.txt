@@ -116,7 +116,7 @@ Redraw screen|Redibujar pantalla
 Save and exit without query|Guardar y salir sin preguntar
 Save game and exit|Guardar partida y salir
 Some keys fire at the target. <w>Ctrl-X</w> only\n|Algunas teclas disparan al objetivo. Solo <w>Ctrl-X</w>\n
-Stone Soup|Stone Soup
+Stone Soup|Sopa de Piedra
 The following two spans should have continuous shading between 1 and 2:\n|Los siguientes dos tramos deben tener sombreado continuo entre 1 y 2:\n
 The webtiles client will display 16 colors.\n\n|El cliente webtiles mostrará 16 colores.\n\n
 These two blocks should have the same background:|Estos dos bloques deberían tener el mismo fondo:

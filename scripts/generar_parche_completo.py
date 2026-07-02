@@ -7,7 +7,9 @@ Incluye:
   - Modificaciones a newgame.cc y menu.cc (llamadas tr())
 """
 
-import subprocess, sys, os
+import subprocess
+import sys
+import os
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = "/tmp/dcss-build-3"

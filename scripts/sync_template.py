@@ -172,8 +172,8 @@ def main():
                 print(a)
 
     if not args.dry_run:
-        print(f"\n✅ Sincronización completada.")
-        print(f"   Ejecuta 'python3 scripts/stats.py' para ver el estado actual.")
+        print("\n✅ Sincronización completada.")
+        print("   Ejecuta 'python3 scripts/stats.py' para ver el estado actual.")
 
 
 if __name__ == "__main__":

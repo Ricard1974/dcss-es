@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Aplica tr() calls a newgame.cc - maneja multilínea correctamente"""
 
-import re
 import sys
 
 
@@ -100,7 +99,7 @@ def main():
         content = content.replace(old, new)
         print("OK: get_job_name -> tr(get_job_name) en _add_group_item")
     else:
-        print(f"SKIP: get_job_name not found")
+        print("SKIP: get_job_name not found")
 
     # 6. Añadir tr() a _add_group_title (Simple/Intermediate/Advanced, grupos)
     old = "auto text = make_shared<Text>(formatted_string(name, LIGHTBLUE));"
@@ -109,7 +108,7 @@ def main():
         content = content.replace(old, new)
         print("OK: _add_group_title con tr(name)")
     else:
-        print(f"SKIP: _add_group_title (not found)")
+        print("SKIP: _add_group_title (not found)")
 
     with open(filepath, "w") as f:
         f.write(content)

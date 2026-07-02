@@ -402,7 +402,7 @@ def clean_file(filepath, dry_run=False):
         print(f"   Original: {len(lines)} líneas → Limpio: {len(cleaned)} líneas")
         print(f"   Eliminadas: {len(removed_lines)} líneas de código C++")
         if removed_lines:
-            print(f"   Primeras 10 eliminadas:")
+            print("   Primeras 10 eliminadas:")
             for lineno, tipo, text in removed_lines[:10]:
                 print(f"     L{lineno:3d} [{tipo:10s}] {text}")
             if len(removed_lines) > 10:

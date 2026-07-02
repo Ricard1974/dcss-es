@@ -19,7 +19,6 @@ Uso:
 import argparse
 import json
 import re
-import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -79,7 +78,7 @@ def translate_text(text: str, source: str = "en", target: str = "es") -> Optiona
     except error.URLError as e:
         print(f"  ❌ Error de conexión con LibreTranslate: {e}")
         print(
-            f"     ¿Está corriendo? docker compose -f ~/proyectos/libretranslate/docker-compose.yml up -d"
+            "     ¿Está corriendo? docker compose -f ~/proyectos/libretranslate/docker-compose.yml up -d"
         )
         return None
     except json.JSONDecodeError as e:
@@ -503,11 +502,11 @@ def main():
     if not args.dry_run and total > 0:
         print(f"\n{'=' * 50}")
         print(f"✅ Total: {total} entradas traducidas")
-        print(f"📊 Ejecuta 'python3 scripts/stats.py' para ver el estado")
+        print("📊 Ejecuta 'python3 scripts/stats.py' para ver el estado")
         print(f"{'=' * 50}")
     elif args.dry_run:
         print(f"\n📋 Vista previa: {total} entradas pendientes")
-        print(f"   Ejecuta sin --dry-run para traducirlas")
+        print("   Ejecuta sin --dry-run para traducirlas")
 
 
 if __name__ == "__main__":

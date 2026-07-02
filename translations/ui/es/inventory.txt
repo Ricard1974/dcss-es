@@ -76,7 +76,7 @@ cameo amulet|amuleto de camafeo
 centaur barding|bardaje de centauro
 chain mail|cota de malla
 citrine amulet|amuleto de citrino
-control misc|control misc
+control misc|control misceláneo
 copper amulet|amuleto de cobre
 copper ring|anillo de cobre
 copper wand|varita de cobre

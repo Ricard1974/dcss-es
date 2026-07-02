@@ -15,7 +15,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 PROJECT = Path(__file__).parent.parent
 TRANS_DESCRIPT = PROJECT / "translations" / "descript" / "es"
@@ -31,7 +31,6 @@ from translate_batch import (
     restore_patterns,
     post_process,
     parse_entries,
-    should_translate,
 )
 
 

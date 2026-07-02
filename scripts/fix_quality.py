@@ -5,7 +5,6 @@ Usa reemplazos exactos para no dañar contenido correcto.
 """
 
 import os
-import re
 
 BASE = os.path.expanduser("~/proyectos/dcss-es/translations/ui/es")
 

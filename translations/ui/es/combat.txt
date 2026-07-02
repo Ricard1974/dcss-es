@@ -561,27 +561,27 @@ The %s bites you but does no damage.|El %s te muerde pero no te hace daño.
 Hit %s|Golpeas a %s
 Hit the %s|Golpeas al %s
 Confirm with . or Enter, or press ? or * to list all spells.|Confirma con . o Enter, o pulsa ? o * para listar hechizos.
-The ball python barely misses you. The ball python grabs you.|La pitón barely misses you. La pitón te agarra.
-The ball python bites you but does no damage.|La pitón bites you but does no damage.
-The ball python closely misses you. The ball python grabs you.|La pitón closely misses you. La pitón te agarra.
-The ball python constricts you.|La pitón te oprime.
-The ball python is heavily wounded.|La pitón está gravemente herido.
-The ball python is severely wounded.|La pitón está severamente herido.
-The endoplasm is almost dead.|El endoplasma está casi muerto.
+La pitón barely misses you. La pitón grabs you.|La pitón barely misses you. La pitón te agarra.
+La pitón bites you but does no damage.|La pitón te muerde pero no te hace daño.
+La pitón closely misses you. La pitón grabs you.|La pitón closely misses you. La pitón te agarra.
+La pitón constricts you.|La pitón te oprime.
+La pitón is heavily wounded.|La pitón está gravemente herido.
+La pitón is severely wounded.|La pitón está severamente herido.
+El endoplasma is almost dead.|El endoplasma está casi muerto.
 The helpless frilled lizard fails to defend itself.|El lagarto con volantes indefenso no puede defenderse.
-The hobgoblin is heavily wounded.|El hobgoblin está gravemente herido.
-You barely miss the ball python. The ball python bites you.|Por poco fallas the ball python. La pitón bites you.
-You closely miss the ball python.|Fallas por poco the ball python.
-You closely miss the ball python. The ball python barely misses you.|Fallas por poco the ball python. La pitón barely misses you.
-You closely miss the ball python. The ball python bites you.|Fallas por poco the ball python. La pitón bites you.
-You closely miss the hobgoblin.|Fallas por poco the hobgoblin.
-You completely miss the ball python. The ball python bites you.|Fallaste completamente the ball python. La pitón bites you.
-You hit the ball python but do no damage.|Golpeas the ball python pero sin hacer daño.
-You hit the endoplasm but do no damage.|Golpeas the endoplasm pero sin hacer daño.
-You hit the hobgoblin but do no damage.|Golpeas the hobgoblin pero sin hacer daño.
-You kill the ball python!|Matas the ball python!
-You kill the hobgoblin!|Matas the hobgoblin!
-The percentage of incoming experience used to train each skill is in brown.|The percentage of incoming experience used to train each skill is in brown.
+El hobgoblin is heavily wounded.|El hobgoblin está gravemente herido.
+You barely miss la pitón. La pitón bites you.|Por poco fallas la pitón. La pitón te muerde.
+You closely miss la pitón.|Fallas por poco a la pitón.
+You closely miss la pitón. La pitón barely misses you.|Fallas por poco a la pitón. La pitón apenas te falla.
+You closely miss la pitón. La pitón bites you.|Fallas por poco a la pitón. La pitón te muerde.
+You closely miss el hobgoblin.|Fallas por poco al hobgoblin.
+You completely miss la pitón. La pitón bites you.|Fallaste completamente la pitón. La pitón te muerde.
+You hit la pitón but do no damage.|Golpeas la pitón pero sin hacer daño.
+You hit el endoplasma but do no damage.|Golpeas el endoplasma pero sin hacer daño.
+You hit el hobgoblin but do no damage.|Golpeas el hobgoblin pero sin hacer daño.
+You kill la pitón!|Matas la pitón!
+You kill el hobgoblin!|Matas el hobgoblin!
+El porcentaje de experiencia entrante usado para entrenar cada habilidad está en marrón.|El porcentaje de experiencia entrante usado para entrenar cada habilidad está en marrón.
 
 # === Nuevas entradas (traducción automática 20260624) ===
 # ============================================================================
@@ -844,10 +844,10 @@ There is no room for %s to move out of your way!|¡No hay lugar para que el %s s
 With a deafening crack, the ground splits apart in the path of %s|Con una grieta ensordecedora, el suelo se separa en el camino del %s
 With a frightful flash, the power of Zot shatters your %s gem|Con un flash espantoso, el poder de Zot rompe tu gema %s
 You can't survive in this terrain! You fly above the %s, but the|¡No puedes sobrevivir en este terreno! Vuelas por encima del %s, pero el
-You crush the flux bauble in your %s and feel its energy|Usted aplasta el bauble de flujo en su %s y siente su energía
+You crush the flux bauble in your %s and feel its energy|Tu aplastas el amuleto de flujo en tu %s y sientes su energa
 You feel %s rip itself from your throat,|Siente %s rasgarse de su garganta,
-You feel a strong urge to %s, but|Usted siente un fuerte impulso a %s, pero
-You lift the black torch aloft and begin your conquest of %s in|Usted levanta la antorcha negra y comienza su conquista de %s en
+You feel a strong urge to %s, but|Sientes un fuerte impulso a %s, pero
+You lift the black torch aloft and begin your conquest of %s in|Levantas la antorcha negra y comienzas tu conquista de %s en
 Your %s briefly %s through it before you manage|Su %s brevemente %s a través de ella antes de gestionar
 Zot senses the otherworldly energies of your %s gem, and will|Zot siente las energías del otro mundo de tu gema %s, y voluntad
 tilename %s (index %d) resolves to tile %d|tilename %s (index %d) resuelve el tile %d
@@ -857,7 +857,7 @@ tilename %s (index %d) resolves to tile %d|tilename %s (index %d) resuelve el ti
 %s %s discharges%s, shocking %s%s|%s %s descargas %s, impactantes %s %s]
 %s %s in %s.|%s %s en %s.
 %s %s struck by %s %s.|%s %s golpeado por %s %s].
-%s %s yanked forward by the %s.|%s %s Yanked forward by the %s.
+%s %s yanked forward by the %s.|%s %s empujado hacia adelante por el %s.
 %s %s%sinvigorated by your prowess.|%s %s %s vigorizado por su proeza.
 %s (%d)(%s:%d)|%s (%d)(%s: %d])
 %s and strikes %s%s%s|%s y huelgas %s %s %s
@@ -875,8 +875,8 @@ tilename %s (index %d) resolves to tile %d|tilename %s (index %d) resuelve el ti
 Placing %s on top of you would put part of the|Colocar %s encima de ti podría poner parte de la
 There is no room for %s to move out of your way!|No hay lugar para %s para salir de su camino!
 With a deafening crack, the ground splits apart in the path of %s|Con una grieta ensordecedora, el suelo se separa en el camino de %s
-You crush the flux bauble in your %s and feel its energy|Usted aplasta el bauble de flujo en su %s y siente su energía
-You lift the black torch aloft and begin your conquest of %s in|Usted levanta la antorcha negra y comienza su conquista de %s
+You crush the flux bauble in your %s and feel its energy|Tu aplastas el amuleto de flujo en tu %s y sientes su energa
+You lift the black torch aloft and begin your conquest of %s in|Levantas la antorcha negra y comienzas tu conquista de %s
 
 # === Traducciones manuales para los que LibreTranslate no pudo ===
 %s %s frozen%s|%s %s congelado%s
@@ -898,3 +898,10 @@ Flames lash %s%s.|Las llamas azotan a %s%s.
 %s festers in the toxic bog%s|%s se pudre en el pantano tóxico%s
 Miscasting school %s.|Invocación fallida de la escuela %s.
 Miscasting spell %s.|Invocación fallida del hechizo %s.
+
+# Mensajes importantes sin traducir
+%d runes! That's enough to enter the realm of Zot.|¡%d runas! Es suficiente para entrar en el reino de Zot.
+If you linger in this branch much longer, the power of Zot will|Si permaneces en esta rama mucho más tiempo, el poder de Zot
+In %d experience levels, you will have learned enough to|En %d niveles de experiencia, habrás aprendido suficiente para
+(press <w>%c</w> on the <w>%s</w>bility menu to convert to Beogh)|(pulsa <w>%c</w> en el menú de <w>%s</w>ilidad para convertirte a Beogh)
+(press <w>%c</w> on the <w>%s</w>bility menu to create your gizmo)|(pulsa <w>%c</w> en el menú de <w>%s</w>ilidad para crear tu artilugio)
