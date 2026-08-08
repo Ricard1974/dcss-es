@@ -206,6 +206,80 @@ cp translations/ui/es/*.txt ~/proyectos/dcss-squashfs/squashfs-root/usr/dat/ui/e
 
 ---
 
+## 🐍 MEJORAS DE CALIDAD PYTHON (julio 2026)
+
+Se aplicaron 3 lotes de mejoras siguiendo los skills actualizados de Python:
+
+### Lote 1: Type hints, validación y docstrings
+**Commits**: `d442918`
+**Scripts mejorados**: verify.py, translate_batch.py, bot_qa.py, fix_message_mprf.py, extract_entries.py
+
+**Mejoras aplicadas**:
+- ✅ Type hints en todas las APIs públicas (`str | None` en vez de `Optional[str]`)
+- ✅ Validación temprana de inputs (fail fast)
+- ✅ Docstrings estilo Google en todas las funciones
+- ✅ Uso de `Path` en lugar de strings para rutas
+- ✅ Sintaxis moderna Python 3.10+
+
+### Lote 2: Dividir funciones largas
+**Commits**: `b1d495d`
+**Scripts mejorados**: verify.py, translate_batch.py, bot_qa.py, extract_entries.py
+
+**Funciones divididas**:
+- `verify.py`: `check_textual_problems` (104→60 líneas)
+  - Extraído `_count_pattern_in_dir` y `_check_pattern_across_dirs`
+  - Funciones de filtrado como callables (`will_filter`, `usted_filter`)
+  
+- `translate_batch.py`: `translate_batch` (118→70 líneas)
+  - Extraído `_determine_entries_to_translate`
+  - Extraído `_translate_single_entry`
+  - Extraído `_rebuild_final_entries`
+  
+- `bot_qa.py`: `main` (104→50 líneas)
+  - Extraído `_init_tmux_session`
+  - Extraído `_process_state` (state machine)
+  - Extraído `_generate_report`
+  
+- `extract_entries.py`: `main` (106→40 líneas)
+  - Extraído `_parse_arguments`
+  - Extraído `_process_single_file`
+  - Extraído `_generate_pending_file`
+
+**Principios aplicados**:
+- ✅ Single Responsibility Principle (SRP)
+- ✅ Funciones <50 líneas
+- ✅ Nombres descriptivos
+
+### Lote 3: Mejorar manejo de errores
+**Commits**: `9fbac75`
+**Scripts mejorados**: verify.py, translate_batch.py, bot_qa.py, extract_entries.py
+
+**Mejoras aplicadas**:
+- **translate_batch.py**:
+  - `translate_text`: captura `TimeoutError`, valida respuesta vacía, mensajes con contexto
+  - `parse_entries`: captura `IOError` con contexto
+  - `write_entries`: captura `IOError` con contexto
+
+- **bot_qa.py**:
+  - `cap`: captura `FileNotFoundError` y `TimeoutExpired`, valida returncode
+  - `send`: captura `FileNotFoundError`, valida returncode
+  - `save`: captura `IOError` con contexto
+
+- **extract_entries.py**:
+  - `parse_entries`: captura `IOError` con contexto
+
+- **verify.py**:
+  - `check_commands_txt`, `check_menu_txt`, `check_names_txt`, `check_descript_files`: capturan `IOError`
+
+**Principios aplicados**:
+- ✅ Fail fast con validación temprana
+- ✅ Excepciones específicas (`IOError`, `TimeoutError`, `FileNotFoundError`)
+- ✅ Mensajes de error con contexto para debugging
+- ✅ Encadenamiento de excepciones con `from e`
+- ✅ Inicialización de variables antes de try blocks
+
+---
+
 ## 🎯 PRÓXIMOS PASOS (si se quiere continuar)
 
 ### Opción A: Traducir strings de debug (77 casos)
@@ -253,3 +327,4 @@ cp translations/ui/es/*.txt ~/proyectos/dcss-squashfs/squashfs-root/usr/dat/ui/e
 
 **Última actualización**: 2026-07-02
 **Estado**: ✅ Proyecto completado y estable
+**Calidad Python**: ✅ 3 lotes de mejoras aplicados (type hints, SRP, manejo de errores)
