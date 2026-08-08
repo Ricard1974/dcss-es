@@ -10,6 +10,50 @@ Traducción al **español de España** de **Dungeon Crawl Stone Soup** v0.34.1.
 
 ---
 
+## 🚀 Instalación rápida
+
+### Opción 1: Paquete portable (recomendado)
+
+**No necesitas compilar nada.** Solo descarga, descomprime y juega:
+
+```bash
+# 1. Descargar el paquete portable (21 MB)
+#    (disponible en GitHub Releases)
+
+# 2. Descomprimir
+tar -xzf dcss-es-portable-0.34.1-v1.2.0.tar.gz
+cd dcss-es-portable-0.34.1-v1.2.0
+
+# 3. ¡Jugar!
+./crawl
+```
+
+**Requisitos**: Linux con liblua5.4, libsqlite3, libncursesw6 (normalmente ya instaladas)
+
+### Opción 2: Compilar desde el código fuente
+
+Si prefieres compilar tú mismo:
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/Ricard1974/dcss-es.git
+cd dcss-es
+
+# 2. Compilar
+bash scripts/build_con_traducciones.sh
+
+# 3. Configurar idioma
+echo "language = es" >> ~/.crawl/init.txt
+
+# 4. Jugar
+cd /tmp/dcss-build-*/crawl-ref/source
+./crawl
+```
+
+Para más detalles, consulta [INSTALL.md](INSTALL.md).
+
+---
+
 ## 📊 Estado del proyecto
 
 | Componente      | Archivos | Cobertura | Estado |

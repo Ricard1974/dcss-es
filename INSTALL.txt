@@ -1,0 +1,148 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                  ║
+║   GUÍA DE INSTALACIÓN - DCSS EN ESPAÑOL (PORTABLE)              ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+
+📋 REQUISITOS
+═════════════
+
+Sistema Operativo:
+  • Linux (Ubuntu 20.04+, Debian 11+, Fedora 34+, etc.)
+  • WSL2 en Windows 10/11
+
+Dependencias (normalmente ya instaladas):
+  • liblua5.4
+  • libsqlite3
+  • libncursesw6
+  • libstdc++6
+
+Espacio en disco:
+  • ~50 MB para el juego descomprimido
+  • ~10 MB para partidas guardadas
+
+🚀 INSTALACIÓN RÁPIDA
+═════════════════════
+
+1. Descomprimir el archivo:
+   
+   tar -xzf dcss-es-portable-*.tar.gz
+   cd dcss-es-portable
+
+2. Dar permisos de ejecución (si es necesario):
+   
+   chmod +x crawl
+
+3. Ejecutar el juego:
+   
+   ./crawl
+
+¡Eso es todo! No necesitas compilar nada.
+
+🔧 INSTALACIÓN MANUAL (ALTERNATIVA)
+═══════════════════════════════════
+
+Si prefieres instalar el juego en un directorio específico:
+
+1. Crear directorio de instalación:
+   
+   sudo mkdir -p /opt/dcss-es
+   sudo chown $USER:$USER /opt/dcss-es
+
+2. Copiar archivos:
+   
+   cp -r * /opt/dcss-es/
+
+3. Crear enlace simbólico (opcional):
+   
+   sudo ln -s /opt/dcss-es/crawl /usr/local/bin/crawl-es
+
+4. Ejecutar desde cualquier lugar:
+   
+   crawl-es
+
+📁 ESTRUCTURA DE ARCHIVOS
+═════════════════════════
+
+dcss-es-portable/
+├── crawl              # Script de lanzamiento
+├── README.txt         # Este archivo
+├── INSTALL.txt        # Guía de instalación
+├── bin/
+│   └── crawl          # Binario del juego (19 MB)
+├── dat/               # Archivos de datos del juego
+│   ├── database/      # Base de datos (diálogos, etc.)
+│   ├── descript/      # Descripciones
+│   └── ui/            # Interfaz de usuario
+│       └── es/        # Traducciones al español
+└── settings/
+    └── init.txt       # Configuración preconfigurada
+
+🎮 CONFIGURACIÓN DEL IDIOMA
+═══════════════════════════
+
+El juego está preconfigurado en español. Si quieres cambiarlo:
+
+1. Editar ~/.crawl/init.txt:
+   
+   nano ~/.crawl/init.txt
+
+2. Cambiar la línea:
+   
+   language = es    # Español
+   language = en    # Inglés
+
+3. Guardar y reiniciar el juego
+
+🐛 SOLUCIÓN DE PROBLEMAS
+════════════════════════
+
+Problema: "Permission denied" al ejecutar
+Solución:
+  chmod +x crawl
+
+Problema: "No such file or directory"
+Solución:
+  Verifica que estás en el directorio correcto
+  ls -la bin/crawl
+
+Problema: "error while loading shared libraries"
+Solución:
+  # Ubuntu/Debian
+  sudo apt install liblua5.4-0 libsqlite3-0 libncursesw6
+  
+  # Fedora
+  sudo dnf install lua-libs sqlite-libs ncurses-libs
+
+Problema: El juego se muestra en inglés
+Solución:
+  echo "language = es" >> ~/.crawl/init.txt
+
+Problema: No se guardan las partidas
+Solución:
+  mkdir -p ~/.crawl/saves
+  chmod 755 ~/.crawl/saves
+
+📞 SOPORTE
+══════════
+
+Si tienes problemas:
+  • GitHub Issues: https://github.com/Ricard1974/dcss-es/issues
+  • Wiki oficial: https://crawl.develz.org/wiki/
+  • Foro: https://crawl.develz.org/tavern/
+
+🔄 ACTUALIZACIONES
+══════════════════
+
+Para actualizar a una nueva versión:
+
+1. Descargar la nueva versión portable
+2. Descomprimir en un directorio temporal
+3. Copiar tus partidas guardadas:
+   
+   cp ~/.crawl/saves/* /nuevo/directorio/saves/
+
+4. Reemplazar el directorio antiguo
+
+═══════════════════════════════════════════════════════════════════
+¡Que disfrutes del juego! 🎲⚔️🏰
