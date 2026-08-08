@@ -21,7 +21,6 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 from urllib import request, error
 
 PROJECT = Path(__file__).parent.parent
@@ -47,13 +46,28 @@ try:
 except ImportError as e:
     print(f"⚠️  No se pudo cargar terms.py: {e}")
     print("   Las traducciones se harán sin diccionario DCSS.")
-    FORCED = {}
-    NO_TRANS = set()
-    POST_FIXES = []
+    FORCED: dict[str, str] = {}
+    NO_TRANS: set[str] = set()
+    POST_FIXES: list[tuple[str, str]] = []
 
 
-def translate_text(text: str, source: str = "en", target: str = "es") -> Optional[str]:
-    """Traduce un texto con LibreTranslate."""
+def translate_text(text: str, source: str = "en", target: str = "es") -> str | None:
+    """Traduce un texto con LibreTranslate.
+
+    Args:
+        text: Texto a traducir.
+        source: Código de idioma origen (default: "en").
+        target: Código de idioma destino (default: "es").
+
+    Returns:
+        Texto traducido, o None si falla la traducción.
+
+    Raises:
+        ValueError: Si text está vacío.
+    """
+    if not text:
+        raise ValueError("text is required")
+
     data = json.dumps(
         {
             "q": text,
@@ -86,9 +100,8 @@ def translate_text(text: str, source: str = "en", target: str = "es") -> Optiona
         return None
 
 
-def protect_game_terms(text: str) -> Tuple[str, Dict[str, str], Dict[str, str]]:
-    """
-    Reemplaza términos del juego con placeholders para que LT no los mutile.
+def protect_game_terms(text: str) -> tuple[str, dict[str, str], dict[str, str]]:
+    """Reemplaza términos del juego con placeholders para que LT no los mutile.
 
     Estrategia:
     - NO_TRANSLATE: proteger todos (LT los traduciría como palabras normales)
@@ -96,6 +109,12 @@ def protect_game_terms(text: str) -> Tuple[str, Dict[str, str], Dict[str, str]]:
       Las palabras sueltas se las dejamos a LT y las corregimos con POST_PROCESS.
 
     Los placeholders usan formato §NT0§ que LT preserva aceptablemente.
+
+    Args:
+        text: Texto a proteger.
+
+    Returns:
+        Tupla de (texto_protegido, placeholders, translations).
     """
     placeholders = {}
     translations = {}
@@ -130,7 +149,7 @@ def protect_game_terms(text: str) -> Tuple[str, Dict[str, str], Dict[str, str]]:
     return text, placeholders, translations
 
 
-def restore_game_terms(text: str, translations: Dict[str, str]) -> str:
+def restore_game_terms(text: str, translations: dict[str, str]) -> str:
     """
     Restaura placeholders §NT0§, §GT0§ en el texto traducido.
     Busca el ID numérico incluso si los § están parcialmente dañados.
@@ -163,7 +182,7 @@ def post_process(text: str) -> str:
     return text
 
 
-def protect_patterns(text: str) -> Tuple[str, Dict[str, str]]:
+def protect_patterns(text: str) -> tuple[str, dict[str, str]]:
     """Protege patrones especiales reemplazándolos con placeholders."""
     placeholders = {}
     counter = 0
@@ -213,7 +232,7 @@ def protect_patterns(text: str) -> Tuple[str, Dict[str, str]]:
     return text, placeholders
 
 
-def restore_patterns(text: str, placeholders: Dict[str, str]) -> str:
+def restore_patterns(text: str, placeholders: dict[str, str]) -> str:
     """Restaura los patrones protegidos."""
     for key, value in sorted(placeholders.items(), reverse=True):
         # Intentar coincidencia exacta primero
@@ -238,7 +257,7 @@ def restore_patterns(text: str, placeholders: Dict[str, str]) -> str:
     return text
 
 
-def parse_entries(filepath: Path) -> List[Tuple[str, str]]:
+def parse_entries(filepath: Path) -> list[tuple[str, str]]:
     """Parsea archivo DCSS a lista de (clave, valor)."""
     entries = []
     if not filepath.exists():
@@ -280,7 +299,7 @@ def parse_entries(filepath: Path) -> List[Tuple[str, str]]:
     return entries
 
 
-def write_entries(filepath: Path, entries: List[Tuple[str, str]]):
+def write_entries(filepath: Path, entries: list[tuple[str, str]]):
     """Escribe entradas a archivo DCSS."""
     lines = []
     for key, value in entries:
@@ -436,7 +455,7 @@ def translate_batch(
     return translated_count
 
 
-def get_files(args) -> List[Tuple[Path, Path, str]]:
+def get_files(args) -> list[tuple[Path, Path, str]]:
     """Obtiene lista de (upstream_file, trans_file, section) a procesar."""
     files = []
 

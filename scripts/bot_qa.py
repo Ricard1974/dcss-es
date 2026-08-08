@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
 Bot QA v6 - Rastrea estado en lugar de detectar pantalla.
+
+Automatiza la interacción con el juego DCSS para detectar texto en inglés.
 """
 
 import subprocess
@@ -8,17 +10,26 @@ import re
 import time
 import os
 import random
+from pathlib import Path
 
 TMUX = "dcss-bot"
-CAP_DIR = "capturas"
-os.makedirs(CAP_DIR, exist_ok=True)
+CAP_DIR = Path("capturas")
+CAP_DIR.mkdir(exist_ok=True)
 
 STATE = "init"  # init → menu → name → species → game → death
 _menuidx = 0
-_english = set()
+_english: set[str] = set()
 
 
-def cap():
+def cap() -> str:
+    """Captura el contenido actual del panel de tmux.
+
+    Returns:
+        Contenido del panel como string.
+
+    Raises:
+        subprocess.TimeoutExpired: Si tmux no responde en 5 segundos.
+    """
     r = subprocess.run(
         ["tmux", "capture-pane", "-p", "-t", TMUX],
         capture_output=True,
@@ -28,26 +39,60 @@ def cap():
     return r.stdout
 
 
-def send(k):
+def send(k: str) -> None:
+    """Envía una tecla o comando a la sesión de tmux.
+
+    Args:
+        k: Tecla o comando a enviar.
+
+    Raises:
+        ValueError: Si k está vacío.
+    """
+    if not k:
+        raise ValueError("k is required")
     subprocess.run(["tmux", "send-keys", "-t", TMUX, k], capture_output=True)
 
 
-def save(t, nombre=""):
+def save(t: str, nombre: str = "") -> Path:
+    """Guarda una captura de pantalla en un archivo.
+
+    Args:
+        t: Texto de la captura.
+        nombre: Nombre opcional para el archivo.
+
+    Returns:
+        Path al archivo guardado.
+
+    Raises:
+        ValueError: Si t está vacío.
+    """
+    if not t:
+        raise ValueError("t is required")
+
     n = len(
         [
             f
-            for f in os.listdir(CAP_DIR)
-            if f.endswith(".txt") and not f.startswith("english")
+            for f in CAP_DIR.iterdir()
+            if f.suffix == ".txt" and not f.name.startswith("english")
         ]
     )
-    p = os.path.join(CAP_DIR, f"{nombre}_{n:04d}.txt" if nombre else f"cap_{n:04d}.txt")
-    with open(p, "w") as f:
-        f.write(t)
+    p = CAP_DIR / (f"{nombre}_{n:04d}.txt" if nombre else f"cap_{n:04d}.txt")
+    p.write_text(t)
     return p
 
 
-def find_english(text):
-    r = set()
+def find_english(text: str) -> set[str]:
+    """Detecta líneas que probablemente están en inglés.
+
+    Usa heurísticas basadas en palabras comunes en inglés y caracteres españoles.
+
+    Args:
+        text: Texto a analizar.
+
+    Returns:
+        Conjunto de líneas detectadas como inglés.
+    """
+    r: set[str] = set()
     for line in text.split("\n"):
         s = line.strip()
         if not s:
@@ -103,7 +148,19 @@ MENUS = [
 ]
 
 
-def do(action, delay=0.3):
+def do(action: str, delay: float = 0.3) -> None:
+    """Ejecuta una acción en el juego.
+
+    Args:
+        action: Acción a ejecutar (tecla, comando especial, o "delay:N").
+        delay: Segundos a esperar después de la acción.
+
+    Raises:
+        ValueError: Si action está vacío.
+    """
+    if not action:
+        raise ValueError("action is required")
+
     if action.startswith("delay:"):
         time.sleep(int(action.split(":")[1]))
     elif action == "escape":
@@ -141,7 +198,8 @@ def do(action, delay=0.3):
     time.sleep(delay)
 
 
-def cycle_menus():
+def cycle_menus() -> None:
+    """Recorre los menús del juego capturando texto."""
     global _menuidx, _english
     if _menuidx >= len(MENUS):
         _menuidx = 0
@@ -165,7 +223,12 @@ def cycle_menus():
         do(key, 0.5)
 
 
-def main():
+def main() -> None:
+    """Función principal del bot QA.
+
+    Inicia una sesión de tmux, lanza el juego, y recorre menús
+    detectando texto en inglés.
+    """
     global STATE, _menuidx, _english
 
     print("=" * 50)
@@ -180,11 +243,11 @@ def main():
     )
     time.sleep(0.5)
 
-    script = "/tmp/run_crawl.sh"
-    with open(script, "w") as f:
-        f.write("#!/bin/bash\ncd ~/proyectos/dcss-squashfs/squashfs-root/usr\n")
-        f.write("exec ./bin/crawl -rc ~/.crawl/init.txt\n")
-    os.chmod(script, 0o755)
+    script = Path("/tmp/run_crawl.sh")
+    script.write_text(
+        "#!/bin/bash\ncd ~/proyectos/dcss-squashfs/squashfs-root/usr\nexec ./bin/crawl -rc ~/.crawl/init.txt\n"
+    )
+    script.chmod(0o755)
 
     send(f"bash {script}")
     send("Enter")

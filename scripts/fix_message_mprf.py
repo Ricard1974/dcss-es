@@ -10,17 +10,27 @@ Uso: python3 scripts/fix_message_mprf.py <ruta_a_message.cc>
 """
 
 import sys
+from pathlib import Path
 
 
-def main():
+def main() -> None:
+    """Aplica el parche a message.cc para traducir format strings.
+
+    Raises:
+        SystemExit: Si no se proporciona la ruta al archivo.
+        FileNotFoundError: Si el archivo no existe.
+    """
     if len(sys.argv) < 2:
         print("Uso: fix_message_mprf.py <message.cc>")
         sys.exit(1)
 
-    path = sys.argv[1]
+    path = Path(sys.argv[1])
 
-    with open(path, "r") as f:
-        content = f.read()
+    if not path.exists():
+        print(f"❌ Error: {path} no existe")
+        sys.exit(1)
+
+    content = path.read_text()
 
     # Patrón a buscar: el cuerpo de do_message_print
     old = (
@@ -52,8 +62,7 @@ def main():
 
     if old in content:
         content = content.replace(old, new)
-        with open(path, "w") as f:
-            f.write(content)
+        path.write_text(content)
         print("  ✓ do_message_print modificado (tr() en format antes de vsnprintf)")
     else:
         print("  ⚠️  No se encontró el patrón en do_message_print")

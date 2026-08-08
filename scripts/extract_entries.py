@@ -10,7 +10,6 @@ import argparse
 import re
 import sys
 from pathlib import Path
-from typing import List, Tuple
 
 PROJECT = Path(__file__).parent.parent
 UPSTREAM_DESCRIPT = PROJECT / "upstream" / "descript"
@@ -19,17 +18,26 @@ TRANS_DESCRIPT = PROJECT / "translations" / "descript" / "es"
 TRANS_DATABASE = PROJECT / "translations" / "database" / "es"
 
 
-def parse_entries(filepath: Path) -> List[Tuple[str, str]]:
+def parse_entries(filepath: Path) -> list[tuple[str, str]]:
+    """Parsea un archivo de texto de DCSS.
+
+    Args:
+        filepath: Ruta al archivo a parsear.
+
+    Returns:
+        Lista de tuplas (clave, valor) por cada entrada %%%%.
+
+    Raises:
+        ValueError: Si filepath es None.
     """
-    Parsea un archivo de texto de DCSS.
-    Devuelve lista de (clave, valor) por cada entrada %%%%.
-    """
-    entries = []
+    if not filepath:
+        raise ValueError("filepath is required")
+
+    entries: list[tuple[str, str]] = []
     if not filepath.exists():
         return entries
 
-    with open(filepath, "r", encoding="utf-8") as f:
-        content = f.read()
+    content = filepath.read_text(encoding="utf-8")
 
     blocks = re.split(r"\n?%%%%\s*\n?", content)
     for block in blocks:
@@ -48,19 +56,39 @@ def parse_entries(filepath: Path) -> List[Tuple[str, str]]:
     return entries
 
 
-def get_entry_keys(filepath: Path) -> set:
-    """Obtiene solo las claves de un archivo de entradas."""
+def get_entry_keys(filepath: Path) -> set[str]:
+    """Obtiene solo las claves de un archivo de entradas.
+
+    Args:
+        filepath: Ruta al archivo.
+
+    Returns:
+        Conjunto de claves únicas.
+    """
     return {key for key, _ in parse_entries(filepath)}
 
 
-def find_missing(upstream_file: Path, trans_file: Path) -> List[str]:
-    """Encuentra entradas presentes en upstream pero no en traducción."""
+def find_missing(upstream_file: Path, trans_file: Path) -> list[str]:
+    """Encuentra entradas presentes en upstream pero no en traducción.
+
+    Args:
+        upstream_file: Ruta al archivo upstream (inglés).
+        trans_file: Ruta al archivo de traducción (español).
+
+    Returns:
+        Lista ordenada de claves que faltan en la traducción.
+    """
     en_keys = get_entry_keys(upstream_file)
     es_keys = get_entry_keys(trans_file)
     return sorted(en_keys - es_keys)
 
 
-def main():
+def main() -> None:
+    """Función principal que extrae y muestra entradas sin traducir.
+
+    Raises:
+        SystemExit: Si no se encuentra el directorio upstream/.
+    """
     parser = argparse.ArgumentParser(description="Extrae entradas sin traducir")
     parser.add_argument("--file", "-f", help="Archivo específico (sin ruta)")
     parser.add_argument(
