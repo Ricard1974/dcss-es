@@ -320,7 +320,7 @@ Heavy smoke blows from the lock!|¡El humo pesado sopla de la cerradura!
 Help! Non-existent shop.|¡Ayuda! Tienda inexistente.
 Here's the shortest path:|Aquí está el camino más corto:
 If you continue, your game will not be scored!|Si continúas, tu juego no será marcado!
-If you linger in this branch much longer, the power of Zot will|Si linger en esta rama mucho más tiempo, el poder de Zot será
+If you linger in this branch much longer, the power of Zot will|Si permaneces en esta rama mucho más tiempo, el poder de Zot
 If you tried to rewind gears in your present state, you'd only break them.|Si intentas rebobinar los engranajes en tu estado actual, solo los romperías.
 Ignoring mut resistance to apply mutation.|Ignorar la resistencia a la mut a aplicar mutación.
 In a burst of heat and light, you rocket briefly upward...|En un estallido de calor y luz, cohetes brevemente hacia arriba...
@@ -1690,15 +1690,14 @@ You start %s your %s.|comienza %s su %s.
 You swear to avenge %s death!|¡Juras vengar la muerte de %s!
 You turn to %s%s.|Vuelva a %s%s.
 You unleash %s concussive blast!|¡Desatas la explosión concusiva %s!
-Your %s briefly %s through it before you manage|Su %s brevemente %s a través de él antes de gestionar
+Your %s briefly %s through it before you manage|Tu %s brevemente %s a través de él antes de gestionar
 Your %s mutation feels more permanent.|Su mutación %s se siente más permanente.
 Your %s shines brightly!|¡Tu %s brilla brillantemente!
-Your %s%s skill %s %d levels and is now|Su %s%s habilidad %s %d niveles y ahora
+Your %s%s skill %s %d levels and is now|Tu %s%s habilidad %s %d niveles y ahora
 Your %s%s skill %s to level %d!|Su habilidad %s%s %s para nivel %d!
 Your bribe of %s has been exhausted.|Tu soborno de %s se ha agotado.
 Your power is siphoned away as the spells of %s are empowered!|Su poder está apagado ya que los hechizos de %s están habilitados!
 Your scales start taking on %s colour.|Sus escalas comienzan a tomar el color %s.
 Zot senses the otherworldly energies of your %s gem, and will|Zot siente las energías del otro mundo de su gema %s, y voluntad
 
-# Mensajes importantes sin traducir
 Found a glowing blue amulet.|Encontraste un amuleto azul brillante.
