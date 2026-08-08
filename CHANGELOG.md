@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0] - 2026-07-02
+
+### Mejoras de calidad Python
+- **Lote 1**: Type hints, validación y docstrings en 5 scripts
+- **Lote 2**: Dividir funciones largas (SRP) en 4 scripts
+- **Lote 3**: Mejorar manejo de errores en 4 scripts
+- Actualizado HANDOFF.md con documentación de mejoras Python
+
+### Traducciones adicionales
+- Añadidos 16 strings importantes de juego a misc.txt:
+  - Mensajes de Zot, runas, negociación, terreno
+  - Mensajes de objetos especiales (flux bauble, black torch)
+  - Mensajes de habilidades y poderes
+- Corregidas traducciones con "Su" → "Tu" (tuteo)
+- Eliminadas líneas duplicadas
+- Cobertura final: 99% (72 strings restantes son debug/interno)
+
 ## [1.1.0] - 2026-07-02
 
 ### Revisión de calidad

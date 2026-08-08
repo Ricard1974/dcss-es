@@ -30,13 +30,15 @@
 
 ## ✅ QUÉ SE PUEDE MEJORAR (opcional)
 
-### 1. Strings de debug sin traducir (77 casos)
+### 1. Strings de debug sin traducir (72 casos)
 **Ubicación**: Código C++ en `mprf()` calls
 **Impacto**: Solo visibles en modo desarrollador
 **Ejemplos**:
 - `AI debug: mon %d behv=%d foe=%d`
 - `Failed to place %s; last builder error: %s`
 - `Adding (%d,%d) to hash (total dist = %d)`
+
+**Nota**: De los 72 restantes, 56 son debug/interno y 16 son strings con formato especial o incompletos. Los strings importantes de juego ya fueron traducidos recientemente.
 
 **Cómo traducir**:
 ```bash
@@ -75,6 +77,7 @@ Spriggan|Spriggan → Spriggan|Spriggan (se mantiene)
 - "the ball python" → "la pitón" (no "the ball python")
 - "bites you but does no damage" → "te muerde pero no te hace daño"
 - "Yanked forward" → "empujado hacia adelante"
+- "Su %s" → "Tu %s" (tuteo correcto)
 
 **Cómo revisar**:
 ```bash
@@ -187,22 +190,27 @@ cp translations/ui/es/*.txt ~/proyectos/dcss-squashfs/squashfs-root/usr/dat/ui/e
 |------------|-----------|--------|
 | UI menús/estático | 100% | ✅ Completo |
 | Format strings combate | 95% (716/749) | ✅ 33 son debug interno |
+| Strings importantes de juego | 100% | ✅ 16 añadidos recientemente |
 | Nombres (species/jobs) | 100% | ✅ Completo |
 | Descripciones | 100% | ✅ Completo |
 | Base de datos | 100% | ✅ Completo |
 | **Total** | **99%** | ✅ **0 errores** |
 
 **Archivos de traducción**:
-- `combat.txt`: 900 líneas (716 format strings con %s)
-- `misc.txt`: ~1700 líneas
-- `commands.txt`: 179 líneas
+- `combat.txt`: 907 líneas (716 format strings con %s)
+- `misc.txt`: ~1720 líneas (incluye 16 strings importantes añadidos)
+- `commands.txt`: 295 líneas
 - `inventory.txt`: 206 líneas
-- `ability.txt`: 276 líneas
-- `religion.txt`: 297 líneas
-- `skills.txt`: 325 líneas
-- `status.txt`: 28 líneas
-- `menu.txt`: 71 líneas
-- `names.txt`: 118 líneas
+- `ability.txt`: 283 líneas
+- `religion.txt`: 328 líneas
+- `skills.txt`: 336 líneas
+- `status.txt`: 180 líneas
+- `menu.txt`: 77 líneas
+- `names.txt`: 121 líneas
+
+**Strings restantes sin traducir**: 72 de 840 totales en mprf()
+- 56 son debug/interno (no visibles para jugadores)
+- 16 son strings con formato especial o incompletos
 
 ---
 
@@ -282,15 +290,16 @@ Se aplicaron 3 lotes de mejoras siguiendo los skills actualizados de Python:
 
 ## 🎯 PRÓXIMOS PASOS (si se quiere continuar)
 
-### Opción A: Traducir strings de debug (77 casos)
+### Opción A: Traducir strings de debug restantes (72 casos)
 **Tiempo estimado**: 2-3 horas
-**Impacto**: Bajo (solo desarrolladores)
+**Impacto**: Bajo (56 son debug interno, 16 son formato especial)
 **Cómo**: Ver sección "QUÉ SE PUEDE MEJORAR" arriba
+**Nota**: Los strings importantes de juego ya fueron traducidos recientemente
 
 ### Opción B: Mejorar calidad de traducciones
 **Tiempo estimado**: Variable
 **Impacto**: Medio
-**Cómo**: Revisar manualmente las traducciones automáticas, buscar inglés mezclado, corregir "usted" → "tú"
+**Cómo**: Revisar manualmente las traducciones automáticas, buscar inglés mezclado, corregir "usted" → "tú", "Su" → "Tu"
 
 ### Opción C: Traducir nombres de especies
 **Tiempo estimado**: 30 minutos
@@ -328,3 +337,4 @@ Se aplicaron 3 lotes de mejoras siguiendo los skills actualizados de Python:
 **Última actualización**: 2026-07-02
 **Estado**: ✅ Proyecto completado y estable
 **Calidad Python**: ✅ 3 lotes de mejoras aplicados (type hints, SRP, manejo de errores)
+**Traducciones**: ✅ 99% cobertura, 16 strings importantes añadidos, 0 errores
