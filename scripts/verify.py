@@ -87,7 +87,12 @@ def check_commands_txt() -> None:
         e("commands.txt no encontrado")
         return
 
-    content = cmd.read_text()
+    try:
+        content = cmd.read_text()
+    except IOError as ex:
+        e(f"Error al leer commands.txt: {ex}")
+        return
+
     sections = [
         "<h>Movimiento:",
         "<h>Descanso:",
@@ -107,7 +112,12 @@ def check_menu_txt() -> None:
         e("menu.txt no encontrado")
         return
 
-    content = men.read_text()
+    try:
+        content = men.read_text()
+    except IOError as ex:
+        e(f"Error al leer menu.txt: {ex}")
+        return
+
     for term in ["Raza recomendada", "Ayuda"]:
         if term not in content:
             e(f"Falta '{term}' en menu.txt")
@@ -121,7 +131,12 @@ def check_names_txt() -> None:
         e("names.txt no encontrado")
         return
 
-    content = nam.read_text()
+    try:
+        content = nam.read_text()
+    except IOError as ex:
+        e(f"Error al leer names.txt: {ex}")
+        return
+
     missing = [t for t in ["Humano", "Guerrero"] if t not in content]
     if missing:
         e(f"Faltan en names.txt: {missing}")
@@ -144,8 +159,12 @@ def check_descript_files() -> None:
         if not op.exists():
             continue
 
-        tr = sp.read_text()
-        or_ = op.read_text()
+        try:
+            tr = sp.read_text()
+            or_ = op.read_text()
+        except IOError as ex:
+            w(f"Error al leer {f.name}: {ex}")
+            continue
         te = tr.count("%%%%")
         oe = or_.count("%%%%")
         if te != oe:

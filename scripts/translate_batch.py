@@ -64,6 +64,10 @@ def translate_text(text: str, source: str = "en", target: str = "es") -> str | N
 
     Raises:
         ValueError: Si text está vacío.
+
+    Note:
+        Los errores de conexión y JSON se capturan y se retorna None.
+        Se muestra mensaje de error con contexto para debugging.
     """
     if not text:
         raise ValueError("text is required")
@@ -83,20 +87,34 @@ def translate_text(text: str, source: str = "en", target: str = "es") -> str | N
         method="POST",
     )
 
+    # Timeout adaptativo: 30s para textos normales, 120s para textos largos
+    timeout = 120 if len(text) > 2000 else 30
+    resp = None
+
     try:
-        # Timeout adaptativo: 30s para textos normales, 120s para textos largos
-        timeout = 120 if len(text) > 2000 else 30
         resp = request.urlopen(req, timeout=timeout)
         result = json.loads(resp.read().decode("utf-8"))
-        return result.get("translatedText")
+        translated = result.get("translatedText")
+        if not translated:
+            print(f"  ⚠️  LibreTranslate devolvió texto vacío para: {text[:50]}...")
+            return None
+        return translated
     except error.URLError as e:
         print(f"  ❌ Error de conexión con LibreTranslate: {e}")
+        print(f"     URL: {LIBRETRANSLATE_URL}")
+        print(f"     Texto: {text[:100]}...")
         print(
             "     ¿Está corriendo? docker compose -f ~/proyectos/libretranslate/docker-compose.yml up -d"
         )
         return None
     except json.JSONDecodeError as e:
-        print(f"  ❌ Error al decodificar respuesta: {e}")
+        print(f"  ❌ Error al decodificar respuesta JSON: {e}")
+        resp_content = resp.read()[:200] if resp else b"N/A"
+        print(f"     Respuesta raw: {resp_content}")
+        return None
+    except TimeoutError as e:
+        print(f"  ❌ Timeout al traducir texto (timeout={timeout}s): {e}")
+        print(f"     Texto length: {len(text)} chars")
         return None
 
 
@@ -258,13 +276,30 @@ def restore_patterns(text: str, placeholders: dict[str, str]) -> str:
 
 
 def parse_entries(filepath: Path) -> list[tuple[str, str]]:
-    """Parsea archivo DCSS a lista de (clave, valor)."""
+    """Parsea archivo DCSS a lista de (clave, valor).
+
+    Args:
+        filepath: Ruta al archivo a parsear.
+
+    Returns:
+        Lista de tuplas (clave, valor). Lista vacía si el archivo no existe.
+
+    Raises:
+        ValueError: Si filepath es None.
+        IOError: Si hay error al leer el archivo.
+    """
+    if filepath is None:
+        raise ValueError("filepath is required")
+
     entries = []
     if not filepath.exists():
         return entries
 
-    with open(filepath, "r", encoding="utf-8") as f:
-        content = f.read()
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+    except IOError as e:
+        raise IOError(f"Error al leer {filepath}: {e}") from e
 
     blocks = re.split(r"\n?%%%%\s*\n?", content)
     for block in blocks:
@@ -299,8 +334,20 @@ def parse_entries(filepath: Path) -> list[tuple[str, str]]:
     return entries
 
 
-def write_entries(filepath: Path, entries: list[tuple[str, str]]):
-    """Escribe entradas a archivo DCSS."""
+def write_entries(filepath: Path, entries: list[tuple[str, str]]) -> None:
+    """Escribe entradas a archivo DCSS.
+
+    Args:
+        filepath: Ruta al archivo donde escribir.
+        entries: Lista de tuplas (clave, valor) a escribir.
+
+    Raises:
+        ValueError: Si filepath es None.
+        IOError: Si hay error al escribir el archivo.
+    """
+    if filepath is None:
+        raise ValueError("filepath is required")
+
     lines = []
     for key, value in entries:
         lines.append("%%%%")
@@ -311,7 +358,11 @@ def write_entries(filepath: Path, entries: list[tuple[str, str]]):
             lines.append("")
     lines.append("%%%%")
 
-    with open(filepath, "w", encoding="utf-8") as f:
+    try:
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+    except IOError as e:
+        raise IOError(f"Error al escribir {filepath}: {e}") from e
         f.write("\n".join(lines))
 
 

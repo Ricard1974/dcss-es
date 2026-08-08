@@ -29,6 +29,7 @@ def parse_entries(filepath: Path) -> list[tuple[str, str]]:
 
     Raises:
         ValueError: Si filepath es None.
+        IOError: Si hay error al leer el archivo.
     """
     if not filepath:
         raise ValueError("filepath is required")
@@ -37,7 +38,10 @@ def parse_entries(filepath: Path) -> list[tuple[str, str]]:
     if not filepath.exists():
         return entries
 
-    content = filepath.read_text(encoding="utf-8")
+    try:
+        content = filepath.read_text(encoding="utf-8")
+    except IOError as e:
+        raise IOError(f"Error al leer {filepath}: {e}") from e
 
     blocks = re.split(r"\n?%%%%\s*\n?", content)
     for block in blocks:

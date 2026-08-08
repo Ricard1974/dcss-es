@@ -29,14 +29,22 @@ def cap() -> str:
 
     Raises:
         subprocess.TimeoutExpired: Si tmux no responde en 5 segundos.
+        RuntimeError: Si tmux no está disponible o la sesión no existe.
     """
-    r = subprocess.run(
-        ["tmux", "capture-pane", "-p", "-t", TMUX],
-        capture_output=True,
-        text=True,
-        timeout=5,
-    )
-    return r.stdout
+    try:
+        r = subprocess.run(
+            ["tmux", "capture-pane", "-p", "-t", TMUX],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if r.returncode != 0:
+            raise RuntimeError(f"tmux capture-pane falló: {r.stderr}")
+        return r.stdout
+    except FileNotFoundError as e:
+        raise RuntimeError("tmux no está instalado o no está en PATH") from e
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"tmux no respondió en 5 segundos") from e
 
 
 def send(k: str) -> None:
@@ -47,10 +55,16 @@ def send(k: str) -> None:
 
     Raises:
         ValueError: Si k está vacío.
+        RuntimeError: Si tmux no está disponible o la sesión no existe.
     """
     if not k:
         raise ValueError("k is required")
-    subprocess.run(["tmux", "send-keys", "-t", TMUX, k], capture_output=True)
+    try:
+        r = subprocess.run(["tmux", "send-keys", "-t", TMUX, k], capture_output=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"tmux send-keys falló: {r.stderr}")
+    except FileNotFoundError as e:
+        raise RuntimeError("tmux no está instalado o no está en PATH") from e
 
 
 def save(t: str, nombre: str = "") -> Path:
@@ -65,20 +79,26 @@ def save(t: str, nombre: str = "") -> Path:
 
     Raises:
         ValueError: Si t está vacío.
+        IOError: Si hay error al escribir el archivo.
     """
     if not t:
         raise ValueError("t is required")
 
-    n = len(
-        [
-            f
-            for f in CAP_DIR.iterdir()
-            if f.suffix == ".txt" and not f.name.startswith("english")
-        ]
-    )
-    p = CAP_DIR / (f"{nombre}_{n:04d}.txt" if nombre else f"cap_{n:04d}.txt")
-    p.write_text(t)
-    return p
+    p = None
+    try:
+        n = len(
+            [
+                f
+                for f in CAP_DIR.iterdir()
+                if f.suffix == ".txt" and not f.name.startswith("english")
+            ]
+        )
+        p = CAP_DIR / (f"{nombre}_{n:04d}.txt" if nombre else f"cap_{n:04d}.txt")
+        p.write_text(t)
+        return p
+    except IOError as e:
+        path_str = str(p) if p else "unknown"
+        raise IOError(f"Error al guardar captura en {path_str}: {e}") from e
 
 
 def find_english(text: str) -> set[str]:
