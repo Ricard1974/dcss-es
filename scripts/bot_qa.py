@@ -223,18 +223,8 @@ def cycle_menus() -> None:
         do(key, 0.5)
 
 
-def main() -> None:
-    """Función principal del bot QA.
-
-    Inicia una sesión de tmux, lanza el juego, y recorre menús
-    detectando texto en inglés.
-    """
-    global STATE, _menuidx, _english
-
-    print("=" * 50)
-    print("BOT QA v6")
-    print("=" * 50)
-
+def _init_tmux_session() -> None:
+    """Inicializa la sesión tmux y lanza el juego."""
     subprocess.run(["tmux", "kill-session", "-t", TMUX], capture_output=True)
     time.sleep(0.5)
     subprocess.run(
@@ -253,6 +243,90 @@ def main() -> None:
     send("Enter")
     print("🔄 Iniciando...")
     time.sleep(3)
+
+
+def _process_state(paso: int, t: str, stuck: int) -> tuple[int, int]:
+    """Procesa la máquina de estados del bot.
+
+    Args:
+        paso: Número de paso actual.
+        t: Texto capturado de la pantalla.
+        stuck: Contador de pasos atascado.
+
+    Returns:
+        Tupla de (nuevo_stuck, nuevo_menuidx).
+    """
+    global STATE, _menuidx
+
+    # State machine
+    if STATE == "init":
+        STATE = "name"
+
+    elif STATE == "name":
+        do("Bot" + str(random.randint(100, 999)), 0.3)
+        do("enter", 0.5)
+        STATE = "menu"
+
+    elif STATE == "menu":
+        do("enter", 0.5)
+        STATE = "species"
+
+    elif STATE == "species":
+        do(random.choice("abcdefghijklmnopqrstuvwxyz"), 0.5)
+        STATE = "game"
+
+    elif STATE == "game":
+        # Check if dead
+        if "You die" in t or "Has muerto" in t:
+            STATE = "death"
+            return stuck, _menuidx
+
+        # Check for enemy messages to fight
+        if re.search(r"(hits|misses|bites|wounded|is nearby|está cerca)", t, re.I):
+            do("fight", 0.3)
+            return stuck, _menuidx
+
+        cycle_menus()
+
+    elif STATE == "death":
+        do("enter", 1)
+        do("enter", 2)
+        STATE = "menu"
+        _menuidx = 0
+
+    # Check if stuck
+    if stuck > 50:
+        print("⚠️ Reinicio...")
+        do("Q", 1)
+        do("y", 2)
+        STATE = "menu"
+        stuck = 0
+        _menuidx = 0
+
+    return stuck, _menuidx
+
+
+def _generate_report() -> None:
+    """Genera el reporte de strings en inglés detectados."""
+    print(f"\n✅ {len(_english)} strings en inglés.")
+    rpt = CAP_DIR / "english_report.txt"
+    rpt.write_text("\n".join(sorted(_english)) + "\n")
+    print(f"Reporte: {rpt}")
+
+
+def main() -> None:
+    """Función principal del bot QA.
+
+    Inicia una sesión de tmux, lanza el juego, y recorre menús
+    detectando texto en inglés.
+    """
+    global STATE, _menuidx, _english
+
+    print("=" * 50)
+    print("BOT QA v6")
+    print("=" * 50)
+
+    _init_tmux_session()
 
     paso = 0
     stuck = 0
@@ -278,56 +352,9 @@ def main() -> None:
                 if line.strip():
                     print(f"  {line.strip()[:100]}")
 
-        # State machine
-        if STATE == "init":
-            STATE = "name"
+        stuck, _menuidx = _process_state(paso, t, stuck)
 
-        elif STATE == "name":
-            do("Bot" + str(random.randint(100, 999)), 0.3)
-            do("enter", 0.5)
-            STATE = "menu"
-
-        elif STATE == "menu":
-            do("enter", 0.5)
-            STATE = "species"
-
-        elif STATE == "species":
-            do(random.choice("abcdefghijklmnopqrstuvwxyz"), 0.5)
-            STATE = "game"
-
-        elif STATE == "game":
-            # Check if dead
-            if "You die" in t or "Has muerto" in t:
-                STATE = "death"
-                continue
-
-            # Check for enemy messages to fight
-            if re.search(r"(hits|misses|bites|wounded|is nearby|está cerca)", t, re.I):
-                do("fight", 0.3)
-                continue
-
-            cycle_menus()
-
-        elif STATE == "death":
-            do("enter", 1)
-            do("enter", 2)
-            STATE = "menu"
-            _menuidx = 0
-
-        if stuck > 50:
-            print("⚠️ Reinicio...")
-            do("Q", 1)
-            do("y", 2)
-            STATE = "menu"
-            stuck = 0
-            _menuidx = 0
-
-    print(f"\n✅ {len(_english)} strings en inglés.")
-    rpt = os.path.join(CAP_DIR, "english_report.txt")
-    with open(rpt, "w") as f:
-        for s in sorted(_english):
-            f.write(s + "\n")
-    print(f"Reporte: {rpt}")
+    _generate_report()
 
 
 if __name__ == "__main__":

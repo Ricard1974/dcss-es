@@ -334,28 +334,23 @@ def get_existing_keys(trans_file: Path) -> set:
     return {k for k, _ in parse_entries(trans_file)}
 
 
-def translate_batch(
-    upstream_file: Path,
-    trans_file: Path,
-    only_missing: bool = False,
-    dry_run: bool = False,
-    force: bool = False,
-) -> int:
-    """
-    Traduce un archivo completo.
-    Devuelve número de entradas traducidas.
-    """
-    en_entries = parse_entries(upstream_file)
-    if not en_entries:
-        print(f"  ⚠️  No hay entradas en {upstream_file.name}")
-        return 0
+def _determine_entries_to_translate(
+    en_entries: list[tuple[str, str]],
+    existing: dict[str, str],
+    only_missing: bool,
+    force: bool,
+) -> tuple[list[tuple[str, str]], int, int]:
+    """Determina qué entradas necesitan traducción.
 
-    # Cargar traducciones existentes
-    existing = {}
-    if trans_file.exists():
-        existing = {k: v for k, v in parse_entries(trans_file)}
+    Args:
+        en_entries: Entradas del archivo upstream.
+        existing: Traducciones existentes.
+        only_missing: Solo traducir entradas faltantes.
+        force: Forzar retraducción.
 
-    # Determinar qué traducir
+    Returns:
+        Tupla de (entradas_a_traducir, ya_traducidas, omitidas).
+    """
     to_translate = []
     already_done = 0
     skipped = 0
@@ -371,6 +366,105 @@ def translate_batch(
             skipped += 1
             continue
         to_translate.append((key, value))
+
+    return to_translate, already_done, skipped
+
+
+def _translate_single_entry(value: str) -> str:
+    """Traduce una sola entrada con protección de patrones.
+
+    Args:
+        value: Texto a traducir.
+
+    Returns:
+        Texto traducido con patrones restaurados.
+    """
+    if not value.strip():
+        return ""
+
+    # 1. Proteger patrones especiales PRIMERO (<...>, refs, lua, vars)
+    protected_text, placeholders = protect_patterns(value)
+
+    # 2. Proteger términos del juego (NO_TRANSLATE + FORCED) DESPUÉS
+    game_protected, game_ph, game_trans = protect_game_terms(protected_text)
+
+    # 3. Traducir con LibreTranslate
+    translated = translate_text(game_protected)
+    if translated is None:
+        translated = value  # mantener original si falla
+
+    # 4. Restaurar términos del juego
+    translated = restore_game_terms(translated, game_trans)
+
+    # 5. Restaurar patrones especiales
+    translated = restore_patterns(translated, placeholders)
+
+    # 6. Post-procesar correcciones de español
+    translated = post_process(translated)
+
+    return translated
+
+
+def _rebuild_final_entries(
+    en_entries: list[tuple[str, str]],
+    new_translations: dict[str, str],
+    existing: dict[str, str],
+) -> list[tuple[str, str]]:
+    """Reconstruye las entradas finales en orden upstream.
+
+    Args:
+        en_entries: Entradas originales del upstream.
+        new_translations: Nuevas traducciones.
+        existing: Traducciones existentes.
+
+    Returns:
+        Lista de entradas en el orden correcto.
+    """
+    result_entries = []
+    for key, en_value in en_entries:
+        if key in new_translations:
+            result_entries.append((key, new_translations[key]))
+        elif key in existing:
+            result_entries.append((key, existing[key]))
+        else:
+            # Entrada no traducible o nueva sin traducir aún
+            result_entries.append((key, en_value))
+    return result_entries
+
+
+def translate_batch(
+    upstream_file: Path,
+    trans_file: Path,
+    only_missing: bool = False,
+    dry_run: bool = False,
+    force: bool = False,
+) -> int:
+    """Traduce un archivo completo.
+
+    Args:
+        upstream_file: Archivo upstream (inglés).
+        trans_file: Archivo de traducción (español).
+        only_missing: Solo traducir entradas faltantes.
+        dry_run: Solo mostrar qué se traduciría.
+        force: Forzar retraducción.
+
+    Returns:
+        Número de entradas traducidas.
+    """
+    en_entries = parse_entries(upstream_file)
+    if not en_entries:
+        print(f"  ⚠️  No hay entradas en {upstream_file.name}")
+        return 0
+
+    # Cargar traducciones existentes
+    existing = {}
+    if trans_file.exists():
+        existing = {k: v for k, v in parse_entries(trans_file)}
+
+    # Determinar qué traducir
+    to_translate, already_done, skipped = _determine_entries_to_translate(
+        en_entries, existing, only_missing, force
+    )
 
     if not to_translate:
         print(f"  ✅ {upstream_file.name} — todo traducido ({already_done} entradas)")
@@ -391,41 +485,12 @@ def translate_batch(
     # Traducir
     print(f"\n  🌐 Traduciendo {upstream_file.name}: {len(to_translate)} entradas...")
     translated_count = 0
-
-    # Almacenar nuevas traducciones: {key: translated_text}
     new_translations = {}
 
     for i, (key, value) in enumerate(to_translate):
-        if not value.strip():
-            # Entrada vacía, mantener como está
-            new_translations[key] = ""
-            continue
-
-        # 1. Proteger patrones especiales PRIMERO (<...>, refs, lua, vars)
-        #    Esto evita que game_terms traduzca contenido DENTRO de <...>
-        protected_text, placeholders = protect_patterns(value)
-
-        # 2. Proteger términos del juego (NO_TRANSLATE + FORCED) DESPUÉS
-        #    Ya no pueden afectar a lo que está dentro de <...>
-        game_protected, game_ph, game_trans = protect_game_terms(protected_text)
-
-        # 3. Traducir con LibreTranslate
-        translated = translate_text(game_protected)
-        if translated is None:
-            translated = value  # mantener original si falla
-        else:
+        translated = _translate_single_entry(value)
+        if translated != value:
             translated_count += 1
-
-        # 4. Restaurar términos del juego (inverso: restaurar DESPUÉS de patrones)
-        #    No pueden colarse dentro de <...> porque esos ya están protegidos
-        translated = restore_game_terms(translated, game_trans)
-
-        # 5. Restaurar patrones especiales (incluye <...> ya con sus valores originales)
-        translated = restore_patterns(translated, placeholders)
-
-        # 6. Post-procesar correcciones de español
-        translated = post_process(translated)
-
         new_translations[key] = translated
 
         # Progreso
@@ -437,18 +502,8 @@ def translate_batch(
 
     print(f"\n    ✅ {translated_count} entradas traducidas de {len(to_translate)}")
 
-    # Reconstruir en orden EN: mantener orden upstream, no alfabético
-    # Prioridad: nueva traducción > existente > original EN (fallback)
-    result_entries = []
-    for key, en_value in en_entries:
-        if key in new_translations:
-            result_entries.append((key, new_translations[key]))
-        elif key in existing:
-            result_entries.append((key, existing[key]))
-        else:
-            # Entrada no traducible (ej: _internal_) o nueva sin traducir aún
-            result_entries.append((key, en_value))
-
+    # Reconstruir y guardar
+    result_entries = _rebuild_final_entries(en_entries, new_translations, existing)
     write_entries(trans_file, result_entries)
     print(f"    📝 Guardado: {trans_file}")
 

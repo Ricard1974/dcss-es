@@ -7,6 +7,7 @@ Detecta errores comunes ANTES de declarar que está listo.
 
 import os
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 # Paths configurables via variables de entorno
@@ -161,86 +162,94 @@ def check_database_files() -> None:
     print(f"  {'✅' if len(files) == 23 else '❌'} {len(files)} archivos")
 
 
+def _count_pattern_in_dir(
+    directory: Path, pattern: str, filter_fn: Callable | None = None
+) -> int:
+    """Cuenta ocurrencias de un patrón en archivos .txt de un directorio.
+
+    Args:
+        directory: Directorio a buscar.
+        pattern: Patrón regex a buscar.
+        filter_fn: Función opcional que recibe (content, match) y devuelve True si se cuenta.
+
+    Returns:
+        Número total de ocurrencias encontradas.
+    """
+    if not directory.exists():
+        return 0
+
+    count = 0
+    for f in directory.iterdir():
+        if f.suffix != ".txt":
+            continue
+        content = f.read_text()
+        for match in re.finditer(pattern, content):
+            if filter_fn is None or filter_fn(content, match):
+                count += 1
+    return count
+
+
+def _check_pattern_across_dirs(
+    pattern: str,
+    problem_name: str,
+    filter_fn: Callable | None = None,
+) -> None:
+    """Verifica un patrón en UI, Descript y Database.
+
+    Args:
+        pattern: Patrón regex a buscar.
+        problem_name: Nombre del problema para el mensaje.
+        filter_fn: Función opcional de filtrado.
+    """
+    for label, d in [("UI", UI_SQ), ("Descript", DS_SQ), ("Database", DB_SQ)]:
+        count = _count_pattern_in_dir(d, pattern, filter_fn)
+        if count > 0:
+            e(f"{label}: {count} {problem_name}")
+        else:
+            print(f"  ✅ {label}: 0 {problem_name}")
+
+
 def check_textual_problems() -> None:
     """Verifica problemas textuales: $cmd rotos, Will, usted, §, fideos."""
     print("\n8. PROBLEMAS TEXTUALES")
 
     # $cmd rotos
-    for label, d in [("UI", UI_SQ), ("Descript", DS_SQ), ("Database", DB_SQ)]:
-        if not d.exists():
-            continue
-        b = 0
-        for f in d.iterdir():
-            if f.suffix != ".txt":
-                continue
-            content = f.read_text()
-            b += len(re.findall(r"\$cmd\[CMD [A-Z]", content))
-        print(f"  {'✅' if b == 0 else '❌'} {label}: {b} $cmd rotos")
+    _check_pattern_across_dirs(r"\$cmd\[CMD [A-Z]", "$cmd rotos")
 
-    # Will (solo en nombres de stat correctos)
-    for label, d in [("UI", UI_SQ), ("Descript", DS_SQ), ("Database", DB_SQ)]:
-        if not d.exists():
-            continue
-        will = 0
-        for f in d.iterdir():
-            if f.suffix != ".txt":
-                continue
-            content = f.read_text()
-            # Excluir Will++ Will/ Willpower Will+ (nombres de stats)
-            for m in re.finditer(r"\bWill\b", content):
-                ctx = content[m.start() : m.start() + 10]
-                if (
-                    ctx.startswith("Will++")
-                    or ctx.startswith("Will/")
-                    or ctx.startswith("Will+")
-                    or ctx.startswith("Willpower")
-                ):
-                    continue
-                # Excluir si está cerca de "status" o "power"
-                line = content[max(0, m.start() - 20) : m.start() + 20]
-                if "status" in line or "power" in line.lower():
-                    continue
-                # Excluir diálogo (Will you, Will it, etc.)
-                lc = content[max(0, m.start() - 5) : m.start() + 20]
-                if any(
-                    x in lc
-                    for x in [
-                        '"Will you',
-                        '"Will I',
-                        "Will you be",
-                        "Will it",
-                        "Free Will",
-                        "'Will",
-                        "Will you forgive",
-                        "Will you?",
-                    ]
-                ):
-                    continue
-                will += 1
-        if will > 0:
-            e(f"{label}: {will} Will sueltos (no nombres de stat)")
-        else:
-            print(f"  ✅ {label}: 0 Will sueltos")
+    # Will (con filtrado especial)
+    def will_filter(content: str, match: re.Match) -> bool:
+        """Filtra 'Will' que son nombres de stat o diálogo."""
+        ctx = content[match.start() : match.start() + 10]
+        if ctx.startswith(("Will++", "Will/", "Will+", "Willpower")):
+            return False
+        line = content[max(0, match.start() - 20) : match.start() + 20]
+        if "status" in line or "power" in line.lower():
+            return False
+        lc = content[max(0, match.start() - 5) : match.start() + 20]
+        dialog_patterns = [
+            '"Will you',
+            '"Will I',
+            "Will you be",
+            "Will it",
+            "Free Will",
+            "'Will",
+            "Will you forgive",
+            "Will you?",
+        ]
+        return not any(x in lc for x in dialog_patterns)
 
-    # usted
-    for label, d in [("UI", UI_SQ), ("Descript", DS_SQ), ("Database", DB_SQ)]:
-        if not d.exists():
-            continue
-        u = 0
-        for f in d.iterdir():
-            if f.suffix != ".txt":
-                continue
-            content = f.read_text()
-            # Excluir usted.lua_code (código)
-            for m in re.finditer(r"\busted\b", content):
-                ctx = content[m.start() : m.start() + 10]
-                if m.start() + 5 < len(content) and content[m.start() + 5] in ".()":
-                    continue  # Lua code: usted.funcion()
-                u += 1
-        if u > 0:
-            e(f"{label}: {u} 'usted' sueltos")
-        else:
-            print(f"  ✅ {label}: 0 'usted' sueltos")
+    _check_pattern_across_dirs(
+        r"\bWill\b", "Will sueltos (no nombres de stat)", will_filter
+    )
+
+    # usted (con filtrado de código Lua)
+    def usted_filter(content: str, match: re.Match) -> bool:
+        """Filtra 'usted' que es código Lua."""
+        return not (
+            match.start() + 5 < len(content) and content[match.start() + 5] in ".()"
+        )
+
+    _check_pattern_across_dirs(r"\busted\b", "'usted' sueltos", usted_filter)
 
     # § y AG
     for label, d in [("UI", UI_SQ), ("Descript", DS_SQ), ("Database", DB_SQ)]:
@@ -254,18 +263,7 @@ def check_textual_problems() -> None:
         print(f"  {'✅' if s == 0 else '❌'} {label}: §={s}")
 
     # fideos
-    for label, d in [("UI", UI_SQ), ("Descript", DS_SQ), ("Database", DB_SQ)]:
-        if not d.exists():
-            continue
-        fideos = 0
-        for f in d.iterdir():
-            if f.suffix != ".txt":
-                continue
-            fideos += f.read_text().count("fideos")
-        if fideos > 0:
-            e(f"{label}: {fideos} 'fideos'")
-        else:
-            print(f"  ✅ {label}: 0 fideos")
+    _check_pattern_across_dirs(r"fideos", "'fideos'")
 
 
 def check_sync() -> None:
